@@ -1,0 +1,43 @@
+package com.itheima.waimai.filter;
+
+import lombok.extern.slf4j.Slf4j;
+
+import javax.servlet.*;
+import javax.servlet.annotation.WebFilter;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+/**
+ * 检查用户是否登录
+ */
+@WebFilter(filterName = "loginCheckFilter",urlPatterns = "/*")
+@Slf4j
+public class LoginCheckFilter implements Filter {
+    @Override
+    public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
+        HttpServletRequest request = (HttpServletRequest) servletRequest;
+        HttpServletResponse response = (HttpServletResponse) servletResponse;
+          String    requestURL = request.getRequestURI();
+        log.info("拦截到请求{}",request.getRequestURI());
+        filterChain.doFilter(request,response);
+        String[] urls = new String[]{
+                "/employee/login",
+                "/employee/logout",
+                "/backend/**",
+                "/front/**",
+                "/common/**",
+                "/user/sendMsg",
+                "/user/login"
+        };
+    }
+    public boolean check(String[] urls,String requestURL){
+        for (String url : urls) {
+            boolean match =  requestURL.matches(url);
+            if(match){
+                return true;
+            }
+        }
+        return false;
+    }
+}
